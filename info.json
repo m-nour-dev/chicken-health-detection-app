@@ -1,0 +1,268 @@
+{
+    "app": {
+      "name": "Kümes Sağlık Kontrolü",
+      "version_badge": "v2.0",
+      "language": "tr",
+      "theme": {
+        "mode_default": "light",
+        "primary_color_hex": "#19E35A",
+        "primary_text_hex": "#0B1220",
+        "muted_text_hex": "#6B7280",
+        "surface_hex": "#FFFFFF",
+        "bg_hex": "#F6F7F4",
+        "success_bg_hex": "#E9F9EF",
+        "danger_bg_hex": "#F9EAEA",
+        "success_hex": "#19E35A",
+        "danger_hex": "#EF4444",
+        "radius": 18,
+        "card_shadow": "soft"
+      }
+    },
+    "api_contract_future": {
+      "predict_endpoint": "POST /predict",
+      "request": { "type": "multipart/form-data", "file_field": "file" },
+      "response": { "label_key": "healthy|cocci", "confidence": "float(0..1)" }
+    },
+    "navigation": {
+      "initial": "login",
+      "main_shell_tabs": [
+        { "id": "home", "label_tr": "Ana Sayfa", "icon": "home" },
+        { "id": "scan", "label_tr": "Tara", "icon": "camera" },
+        { "id": "history", "label_tr": "Geçmiş", "icon": "history" },
+        { "id": "profile", "label_tr": "Profil", "icon": "person" }
+      ],
+      "routes": ["login", "main_shell", "result", "report"]
+    },
+    "labels": {
+      "healthy": {
+        "title_tr": "Sağlıklı",
+        "subtitle_tr_optional": "(Healthy)",
+        "accent": "success"
+      },
+      "cocci": {
+        "title_tr": "Koksidiyoz Tespit Edildi",
+        "subtitle_tr": "(Coccidiosis)",
+        "accent": "danger"
+      }
+    },
+    "screens": [
+      {
+        "id": "login",
+        "ui": {
+          "header_image_style": "rounded_image_card",
+          "title_tr": "Kümes Sağlık Kontrolü",
+          "subtitle_tr": "Tavuk Dışkısı Analizi – Yapay Zekâ Destekli",
+          "fields": [
+            { "id": "email", "label_tr": "E-posta", "hint_tr": "ornek@ciftlik.com", "icon": "mail" },
+            { "id": "password", "label_tr": "Şifre", "hint_tr": "******", "icon": "lock", "toggle_visibility": true }
+          ],
+          "actions": [
+            { "type": "text_link", "text_tr": "Şifremi unuttum?", "behavior": "snackbar_placeholder" },
+            { "type": "primary_button", "text_tr": "Giriş Yap", "icon": "login" },
+            { "type": "inline_text", "text_tr": "Hesabınız yok mu? Hesap Oluştur", "behavior": "snackbar_disabled_signup" }
+          ],
+          "info_card": {
+            "title_tr": "DEMO MOD",
+            "text_tr": "Veriler ve analiz sonuçları yalnızca bu cihazda yerel olarak saklanır. Bulut senkronizasyonu kapalıdır."
+          }
+        },
+        "logic": {
+          "validation": {
+            "email_rules": ["contains:@", "contains:.", "min_len:6"],
+            "password_rules": ["min_len:6"]
+          },
+          "on_success": { "navigate": "main_shell", "tab": "home" }
+        }
+      },
+      {
+        "id": "home",
+        "ui": {
+          "greeting_tr": "Hoş geldin,",
+          "user_name_tr": "Mahmoud Najeeb",
+          "section_last_title_tr": "Son Tarama Sonucu",
+          "cta_view_all_tr": "Tümünü Gör",
+          "last_result_card": {
+            "time_tr": "Bugün, 14:30",
+            "id_tr": "ID: #TR-4921",
+            "status_tr": "Yapay Zeka Analizi",
+            "confidence_suffix_tr": "% Güven",
+            "footer_left_tr": "Veteriner hekime danışmanız önerilir.",
+            "footer_right_tr": "Detaylar →"
+          },
+          "stats_title_tr": "İstatistikler",
+          "stats_cards": [
+            { "label_tr": "Toplam", "value": 124 },
+            { "label_tr": "Sağlıklı", "value": 110 },
+            { "label_tr": "Koksidiyoz", "value": 14 }
+          ],
+          "buttons": [
+            { "type": "primary_button", "text_tr": "Yeni Tarama Başlat", "icon": "camera_add", "action": "go_scan" },
+            { "type": "secondary_button", "text_tr": "Tarama Geçmişi", "icon": "history", "action": "go_history_tab" }
+          ],
+          "tips_title_tr": "Önerilen İpuçları",
+          "tips": [
+            { "title_tr": "Su Hijyeni", "text_tr": "Kümes sularını günlük olarak kontrol edin ve temizleyin." },
+            { "title_tr": "Sıcaklık", "text_tr": "Gece sıcaklık değişimlerine karşı önlem alın." }
+          ]
+        }
+      },
+      {
+        "id": "scan",
+        "ui": {
+          "title_tr": "Tavuk Dışkısı Tarama",
+          "subtitle_tr": "Yapay zeka analizi için net bir fotoğraf yükleyin veya yeni çekim yapın.",
+          "upload_card": {
+            "title_tr": "Fotoğraf Yükle",
+            "subtitle_tr": "Analiz için buraya dokunun",
+            "style": "dashed_border"
+          },
+          "pick_buttons": [
+            { "text_tr": "Kamera", "icon": "camera" },
+            { "text_tr": "Galeri", "icon": "gallery" }
+          ],
+          "progress_card": { "text_tr": "Analiz ediliyor...", "example_percent": 40 },
+          "analyze_button": { "text_tr": "Analiz Et", "icon": "flask" },
+          "disclaimer_tr": "Bu uygulama bilgilendirme amaçlıdır ve profesyonel veteriner teşhisi yerine geçmez."
+        },
+        "logic": {
+          "if_no_image": "snackbar",
+          "analyze_flow": "show_progress_1_5s_then_predict_then_navigate_result",
+          "predict_source_default": "mock"
+        }
+      },
+      {
+        "id": "result",
+        "variants": {
+          "healthy": {
+            "title_tr": "Tarama Sonucu",
+            "bg": "success_bg_hex",
+            "icon": "check_circle",
+            "headline_tr": "Sağlıklı",
+            "confidence_pill_tr": "Güven Oranı: %98",
+            "cards": [
+              { "title_tr": "DOĞRULUK", "value_tr": "Yüksek" },
+              { "title_tr": "DURUM", "value_tr": "Stabil" }
+            ],
+            "scan_card": {
+              "datetime_tr": "12 Ekim 2023 • 14:30",
+              "scan_id_tr": "Tarama ID: #48291",
+              "status_tr": "Analiz Tamamlandı"
+            },
+            "ai_opinion_title_tr": "Yapay Zeka Görüşü",
+            "ai_opinion_text_tr": "Görüntü sağlıklı bir tavuk dışkısına benzemektedir. Analiz edilen örnekte belirgin bir risk işareti yoktur.",
+            "buttons": [
+              { "type": "primary_button", "text_tr": "Tıbbi Raporu Görüntüle", "action": "go_report" },
+              { "type": "text_button", "text_tr": "Tekrar Tara", "action": "back_scan" }
+            ]
+          },
+          "cocci": {
+            "title_tr": "Tarama Sonucu",
+            "bg": "danger_bg_hex",
+            "icon": "warning_triangle",
+            "headline_tr": "Koksidiyoz Tespit Edildi",
+            "subheadline_tr": "(Coccidiosis)",
+            "confidence_pill_tr": "Güven Oranı: %94",
+            "scan_card": {
+              "datetime_tr": "12 Ekim 2023 • 14:30",
+              "scan_id_tr": "Tarama ID: #48291",
+              "status_tr": "Analiz Tamamlandı"
+            },
+            "ai_opinion_title_tr": "Yapay Zeka Görüşü",
+            "ai_opinion_text_tr": "Görüntü, koksidiyoz enfeksiyonu ile uyumlu olabilir.",
+            "buttons": [
+              { "type": "primary_button", "text_tr": "Tıbbi Raporu Görüntüle", "action": "go_report" },
+              { "type": "text_button", "text_tr": "Tekrar Tara", "action": "back_scan" }
+            ]
+          }
+        }
+      },
+      {
+        "id": "report",
+        "ui": {
+          "title_tr": "Tıbbi Değerlendirme Raporu",
+          "risk_pills": {
+            "healthy": "Düşük Risk",
+            "cocci": "Yüksek Risk Algılandı"
+          },
+          "diagnosis_date_tr": "Teşhis Tarihi: 14 Ekim 2023",
+          "confidence_label_tr": "AI Güven Oranı",
+          "sections": [
+            { "id": "overview", "title_tr": "Genel Bakış" },
+            { "id": "prevention", "title_tr": "Önleme" },
+            { "id": "treatment", "title_tr": "Tedavi Önerileri" },
+            { "id": "when_vet", "title_tr": "Ne Zaman Veterinere Başvurmalı?" }
+          ],
+          "footer_buttons": [
+            { "text_tr": "Sonuca Dön", "action": "back_result" },
+            { "text_tr": "Raporu Kaydet", "action": "disabled_or_snackbar" }
+          ]
+        },
+        "static_content": {
+          "healthy": {
+            "diagnosis_title_tr": "Sağlıklı (Healthy)",
+            "overview_tr": "Görüntü sağlıklı bir örnek ile uyumludur. Genel hijyen ve beslenme düzenini sürdürün.",
+            "prevention_tr": [
+              "Kümes hijyenini düzenli sağlayın.",
+              "Temiz su ve dengeli yem verin."
+            ],
+            "treatment_tr": [
+              "Belirti yoksa özel tedavi gerekmez.",
+              "Şüphe durumunda veteriner desteği alın."
+            ],
+            "when_vet_tr": "İştahsızlık, kanlı ishal veya halsizlik gözlenirse profesyonel destek alın."
+          },
+          "cocci": {
+            "diagnosis_title_tr": "Koksidiyoz (Coccidiosis)",
+            "overview_tr": "Görüntü koksidiyoz ile uyumlu olabilir. Bulaşıcılık riski için sürüyü gözlemleyin.",
+            "prevention_tr": [
+              "Altlık ve yem/su alanlarını sık temizleyin.",
+              "Kalabalığı azaltın ve nemi kontrol edin."
+            ],
+            "treatment_tr": [
+              "Uygun ilaç seçimi için veteriner önerisi alın.",
+              "Destekleyici vitamin/elektrolit takviyesi düşünülebilir."
+            ],
+            "when_vet_tr": "Solunum güçlüğü, kanlı ishal artışı veya ani ölüm oranı yükselirse acilen veterinere başvurun."
+          }
+        }
+      },
+      {
+        "id": "profile",
+        "ui": {
+          "title_tr": "Profil",
+          "user": {
+            "name_tr": "Ahmet Yılmaz",
+            "email_tr": "test@test.com"
+          },
+          "settings_groups": [
+            {
+              "title_tr": "GENEL AYARLAR",
+              "items": [
+                { "title_tr": "Dil", "value_tr": "Türkçe", "action": "snackbar" },
+                { "title_tr": "Tema", "value_tr": "Açık", "action": "snackbar" }
+              ]
+            },
+            {
+              "title_tr": "HAKKINDA",
+              "items": [
+                { "title_tr": "Hakkında", "action": "snackbar" },
+                { "title_tr": "Gizlilik", "action": "snackbar" }
+              ]
+            }
+          ],
+          "actions": [
+            { "type": "secondary_button", "text_tr": "Tarama Geçmişini Dışa Aktar", "action": "snackbar" },
+            { "type": "primary_button", "text_tr": "Çıkış Yap", "action": "logout_to_login" }
+          ],
+          "footer_tr": "Versiyon 2.4.0 (Build 102)"
+        }
+      },
+      {
+        "id": "history_placeholder",
+        "ui": {
+          "title_tr": "Geçmiş",
+          "placeholder_tr": "Yakında…"
+        }
+      }
+    ]
+  }
